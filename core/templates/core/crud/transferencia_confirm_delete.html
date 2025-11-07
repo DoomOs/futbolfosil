@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar Transferencia{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-lg-6 mx-auto">
+      <div class="card shadow-sm border-danger">
+        <div class="card-header bg-danger text-white">
+          <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar Eliminación</h5>
+        </div>
+        <div class="card-body">
+          <p class="lead">¿Estás seguro de que deseas eliminar esta transferencia?</p>
+          <div class="alert alert-warning">
+            <strong>Jugador:</strong> {{ transferencia.jugador.nombre }}<br>
+            <strong>Equipo:</strong> {{ transferencia.equipo.nombre }}<br>
+            <strong>Número:</strong> #{{ transferencia.numero }}<br>
+            <strong>Período:</strong> {{ transferencia.fecha_inicio|date:"d/m/Y" }}
+            {% if transferencia.fecha_fin %}
+              - {{ transferencia.fecha_fin|date:"d/m/Y" }}
+            {% else %}
+              - Activo
+            {% endif %}
+          </div>
+          <p class="text-muted"><i class="bi bi-info-circle me-2"></i>Esta acción no se puede deshacer.</p>
+          <form method="post">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash me-2"></i>Sí, Eliminar
+              </button>
+              <a href="{% url 'core:transferencia_list' %}" class="btn btn-outline-secondary">
+                Cancelar
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

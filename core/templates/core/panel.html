@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel Administrativo - Futbol Fosil{% endblock %}
+
+{% block extra_css %}
+<style>
+  .quick-action-card {
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  .quick-action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+  .stat-widget {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="display-5 fw-bold">
+        <i class="bi bi-speedometer2 me-2"></i>Panel Administrativo
+      </h1>
+      <p class="lead text-muted">Bienvenido, {{ request.user.username }}</p>
+    </div>
+  </div>
+
+  <!-- Stats Widgets -->
+  <div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="stat-widget">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="mb-1">Torneos Activos</h6>
+            <h2 class="mb-0">{{ total_torneos }}</h2>
+          </div>
+          <i class="bi bi-trophy-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="stat-widget" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="mb-1">Partidos Pendientes</h6>
+            <h2 class="mb-0">{{ partidos_pendientes|length }}</h2>
+          </div>
+          <i class="bi bi-calendar-event-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="stat-widget" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="mb-1">Equipos Activos</h6>
+            <h2 class="mb-0">{{ total_equipos }}</h2>
+          </div>
+          <i class="bi bi-shield-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="stat-widget" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="mb-1">Jugadores Activos</h6>
+            <h2 class="mb-0">{{ total_jugadores }}</h2>
+          </div>
+          <i class="bi bi-person-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Métricas Avanzadas -->
+  <div class="row mb-4">
+    <!-- Top Goleadores -->
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark fw-bold">
+          <i class="bi bi-star-fill me-2"></i>Top 5 Goleadores Globales
+        </div>
+        <div class="card-body">
+          {% if top_goleadores %}
+          <div class="list-group list-group-flush">
+            {% for goleador in top_goleadores %}
+            <div class="list-group-item d-flex align-items-center">
+              <div class="me-3">
+                {% if goleador.foto %}
+                <img src="{{ goleador.foto.url }}" alt="{{ goleador.nombre }}" 
+                     class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                {% else %}
+                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" 
+                     style="width: 50px; height: 50px;">
+                  <i class="bi bi-person-fill text-white"></i>
+                </div>
+                {% endif %}
+              </div>
+              <div class="flex-grow-1">
+                <h6 class="mb-0">{{ goleador.nombre }}</h6>
+                <small class="text-muted">
+                  {% if goleador.escudo %}
+                  <img src="{{ goleador.escudo.url }}" alt="{{ goleador.equipo }}" 
+                       style="width: 16px; height: 16px; object-fit: contain;"> 
+                  {% endif %}
+                  {{ goleador.equipo }}
+                </small>
+              </div>
+              <div class="text-end">
+                <h4 class="mb-0 text-warning">{{ goleador.goles }}</h4>
+                <small class="text-muted">goles</small>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted text-center py-4">No hay goles registrados.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Equipos con más tarjetas -->
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-danger text-white fw-bold">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>Equipos con Más Tarjetas
+        </div>
+        <div class="card-body">
+          {% if equipos_tarjetas %}
+          <div class="list-group list-group-flush">
+            {% for equipo in equipos_tarjetas %}
+            <div class="list-group-item d-flex align-items-center">
+              <div class="me-3">
+                {% if equipo.escudo %}
+                <img src="{{ equipo.escudo.url }}" alt="{{ equipo.nombre }}" 
+                     style="width: 40px; height: 40px; object-fit: contain;">
+                {% else %}
+                <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                     style="width: 40px; height: 40px;">
+                  <i class="bi bi-shield"></i>
+                </div>
+                {% endif %}
+              </div>
+              <div class="flex-grow-1">
+                <h6 class="mb-0">{{ equipo.nombre }}</h6>
+                <small class="text-muted">
+                  <span class="badge bg-danger">{{ equipo.rojas }} <i class="bi bi-square-fill"></i></span>
+                  <span class="badge bg-warning text-dark">{{ equipo.amarillas }} <i class="bi bi-square-fill"></i></span>
+                </small>
+              </div>
+              <div class="text-end">
+                <h4 class="mb-0 text-danger">{{ equipo.total }}</h4>
+                <small class="text-muted">tarjetas</small>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted text-center py-4">No hay tarjetas registradas.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Partidos de esta semana -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-info text-white fw-bold">
+          <i class="bi bi-calendar-week me-2"></i>Partidos de Esta Semana (Próximos 7 Días)
+        </div>
+        <div class="card-body">
+          {% if partidos_semana %}
+          <div class="row">
+            {% for partido in partidos_semana %}
+            <div class="col-lg-6 mb-3">
+              <div class="card h-100 border-info">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <small class="badge bg-secondary">{{ partido.torneo.nombre }}</small>
+                    <small class="text-muted fw-bold">{{ partido.dias_texto }}</small>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="text-center flex-fill">
+                      <div class="mb-1">
+                        {% if partido.local.equipo.escudo %}
+                        <img src="{{ partido.local.equipo.escudo.url }}" alt="{{ partido.local.equipo.nombre }}" 
+                             style="width: 40px; height: 40px; object-fit: contain;">
+                        {% endif %}
+                      </div>
+                      <small class="fw-bold">{{ partido.local.equipo.nombre }}</small>
+                    </div>
+                    <div class="text-center">
+                      <span class="badge bg-primary fs-6">VS</span>
+                      <div><small class="text-muted">{{ partido.fecha|date:"H:i" }}</small></div>
+                    </div>
+                    <div class="text-center flex-fill">
+                      <div class="mb-1">
+                        {% if partido.visitante.equipo.escudo %}
+                        <img src="{{ partido.visitante.equipo.escudo.url }}" alt="{{ partido.visitante.equipo.nombre }}" 
+                             style="width: 40px; height: 40px; object-fit: contain;">
+                        {% endif %}
+                      </div>
+                      <small class="fw-bold">{{ partido.visitante.equipo.nombre }}</small>
+                    </div>
+                  </div>
+                  <div class="text-center mt-2">
+                    <small class="text-muted">
+                      <i class="bi bi-calendar3 me-1"></i>{{ partido.fecha|date:"d/m/Y" }}
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted text-center py-4">No hay partidos programados para esta semana.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acciones Rápidas -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h3 class="fw-bold mb-3">
+        <i class="bi bi-lightning-fill me-2"></i>Acciones Rápidas
+      </h3>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card quick-action-card h-100">
+        <div class="card-body text-center">
+          <i class="bi bi-trophy text-primary" style="font-size: 3rem;"></i>
+          <h5 class="mt-3 mb-3">Gestionar Torneos</h5>
+          <a href="{% url 'core:torneo_list' %}" class="btn btn-primary btn-sm me-2">
+            <i class="bi bi-eye me-1"></i>Ver
+          </a>
+          <a href="{% url 'core:torneo_create' %}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Crear
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card quick-action-card h-100">
+        <div class="card-body text-center">
+          <i class="bi bi-shield-fill text-info" style="font-size: 3rem;"></i>
+          <h5 class="mt-3 mb-3">Gestionar Equipos</h5>
+          <a href="{% url 'core:equipo_list' %}" class="btn btn-primary btn-sm me-2">
+            <i class="bi bi-eye me-1"></i>Ver
+          </a>
+          <a href="{% url 'core:equipo_create' %}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Crear
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card quick-action-card h-100">
+        <div class="card-body text-center">
+          <i class="bi bi-arrow-left-right text-purple" style="font-size: 3rem;"></i>
+          <h5 class="mt-3 mb-3">Transferencias</h5>
+          <a href="{% url 'core:transferencia_list' %}" class="btn btn-primary btn-sm me-2">
+            <i class="bi bi-eye me-1"></i>Ver
+          </a>
+          <a href="{% url 'core:transferencia_create' %}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Crear
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card quick-action-card h-100">
+        <div class="card-body text-center">
+          <i class="bi bi-newspaper text-warning" style="font-size: 3rem;"></i>
+          <h5 class="mt-3 mb-3">Gestionar Noticias</h5>
+          <a href="{% url 'core:noticia_list' %}" class="btn btn-primary btn-sm me-2">
+            <i class="bi bi-eye me-1"></i>Ver
+          </a>
+          <a href="{% url 'core:noticia_create' %}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Crear
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card quick-action-card h-100">
+        <div class="card-body text-center">
+          <i class="bi bi-calendar-check text-success" style="font-size: 3rem;"></i>
+          <h5 class="mt-3 mb-3">Registrar Resultados</h5>
+          <a href="{% url 'core:partido_list' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-pencil-square me-1"></i>Partidos
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Torneos Recientes y Partidos Pendientes -->
+  <div class="row">
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-trophy me-2"></i>Torneos Recientes
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if torneos_recientes %}
+          <div class="list-group list-group-flush">
+            {% for torneo in torneos_recientes|slice:":5" %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="mb-1">{{ torneo.nombre }}</h6>
+                <small class="text-muted">
+                  <i class="bi bi-calendar3 me-1"></i>{{ torneo.fecha_inicio|date:"d/m/Y" }}
+                </small>
+              </div>
+              <div>
+                <a href="{% url 'core:torneo_edit' torneo.pk %}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted text-center py-4">No hay torneos disponibles.</p>
+          {% endif %}
+        </div>
+        <div class="card-footer text-end">
+          <a href="{% url 'core:torneo_list' %}" class="btn btn-sm btn-primary">
+            Ver Todos <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-calendar-event me-2"></i>Próximos Partidos
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if partidos_pendientes %}
+          <div class="list-group list-group-flush">
+            {% for partido in partidos_pendientes|slice:":5" %}
+            <div class="list-group-item">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <small class="badge bg-secondary">{{ partido.torneo.nombre }}</small>
+                <small class="text-muted">
+                  <i class="bi bi-calendar3 me-1"></i>{{ partido.fecha|date:"d/m H:i" }}
+                </small>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold">{{ partido.local.equipo.nombre }}</span>
+                <span class="badge bg-primary">VS</span>
+                <span class="fw-bold">{{ partido.visitante.equipo.nombre }}</span>
+              </div>
+              <div class="mt-2 text-end">
+                <a href="{% url 'core:partido_edit' partido.pk %}" class="btn btn-sm btn-outline-success">
+                  <i class="bi bi-pencil-square me-1"></i>Registrar Resultado
+                </a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted text-center py-4">No hay partidos pendientes.</p>
+          {% endif %}
+        </div>
+        <div class="card-footer text-end">
+          <a href="{% url 'core:partido_list' %}" class="btn btn-sm btn-success">
+            Ver Todos <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enlaces Adicionales -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">
+            <i class="bi bi-gear-fill me-2"></i>Configuración Adicional
+          </h5>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="{% url 'core:publicidad_list' %}" class="btn btn-outline-secondary">
+              <i class="bi bi-image me-1"></i>Gestionar Publicidad
+            </a>
+            <a href="/admin/" class="btn btn-outline-dark" target="_blank">
+              <i class="bi bi-shield-lock me-1"></i>Admin Django
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

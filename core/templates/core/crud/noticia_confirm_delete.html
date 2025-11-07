@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar Noticia - Panel{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-lg-6 mx-auto">
+      <div class="card shadow-sm border-danger">
+        <div class="card-header bg-danger text-white"><h4 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar Eliminación</h4></div>
+        <div class="card-body">
+          <p>¿Eliminar la noticia <strong>"{{ noticia.titulo }}"</strong>?</p>
+          <form method="post">{% csrf_token %}<div class="d-flex gap-2"><button type="submit" class="btn btn-danger"><i class="bi bi-trash me-2"></i>Eliminar</button><a href="{% url 'core:noticia_list' %}" class="btn btn-outline-secondary">Cancelar</a></div></form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

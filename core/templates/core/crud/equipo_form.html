@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Equipo - Panel{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <h1 class="fw-bold mb-4"><i class="bi bi-shield me-2"></i>{{ action }} Equipo</h1>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">
+                <i class="bi bi-card-text me-2 text-primary"></i>Nombre del Equipo
+              </label>
+              {{ form.nombre }}
+              {% if form.nombre.errors %}<div class="text-danger small mt-1">{{ form.nombre.errors }}</div>{% endif %}
+              <small class="text-muted d-block mt-1">
+                <i class="bi bi-info-circle me-1"></i>Nombre oficial del equipo
+              </small>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">
+                <i class="bi bi-image me-2 text-success"></i>Escudo
+              </label>
+              {{ form.escudo }}
+              {% if form.escudo.errors %}<div class="text-danger small mt-1">{{ form.escudo.errors }}</div>{% endif %}
+              <small class="text-muted d-block mt-1">
+                <i class="bi bi-info-circle me-1"></i>Imagen del escudo (PNG, JPG, WebP - máx 2MB)
+              </small>
+              {% if form.instance.escudo %}
+              <div class="mt-2">
+                <img src="{{ form.instance.escudo.url }}" alt="Escudo actual" 
+                     class="border rounded" style="max-width: 100px; max-height: 100px; object-fit: contain;">
+                <p class="small text-muted mb-0 mt-1">Escudo actual</p>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">
+                <i class="bi bi-file-text me-2 text-info"></i>Descripción
+              </label>
+              {{ form.descripcion }}
+              {% if form.descripcion.errors %}<div class="text-danger small mt-1">{{ form.descripcion.errors }}</div>{% endif %}
+              <small class="text-muted d-block mt-1">
+                <i class="bi bi-info-circle me-1"></i>Información adicional sobre el equipo (historia, logros, etc.)
+              </small>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">
+                <i class="bi bi-calendar3 me-2 text-warning"></i>Fecha de Fundación
+              </label>
+              {{ form.fundacion }}
+              {% if form.fundacion.errors %}<div class="text-danger small mt-1">{{ form.fundacion.errors }}</div>{% endif %}
+              <small class="text-muted d-block mt-1">
+                <i class="bi bi-info-circle me-1"></i>Fecha en que se fundó el equipo
+              </small>
+            </div>
+
+            <div class="card bg-light mb-4">
+              <div class="card-body">
+                <h6 class="fw-bold mb-3">
+                  <i class="bi bi-toggles me-2"></i>Configuración
+                </h6>
+                <div class="form-check">
+                  {{ form.activo }}
+                  <label class="form-check-label fw-bold">
+                    Equipo Activo
+                    <small class="text-muted d-block fw-normal">
+                      Los equipos inactivos no aparecerán en la lista pública
+                    </small>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save me-2"></i>Guardar Equipo
+              </button>
+              <a href="{% url 'core:equipo_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle me-2"></i>Cancelar
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  input[type="text"], textarea, input[type="date"], input[type="file"] {
+    width: 100%; 
+    padding: 0.5rem; 
+    border: 1px solid #ced4da; 
+    border-radius: 0.375rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  }
+  input[type="text"]:focus, textarea:focus, input[type="date"]:focus {
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  }
+  textarea {min-height: 100px;}
+  .form-check-input:checked {
+    background-color: #198754;
+    border-color: #198754;
+  }
+</style>
+{% endblock %}

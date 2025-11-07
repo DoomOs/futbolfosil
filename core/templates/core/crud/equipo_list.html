@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Gestionar Equipos - Panel{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold"><i class="bi bi-shield me-2"></i>Gestionar Equipos ({{ total_equipos }})</h1>
+    <a href="{% url 'core:equipo_create' %}" class="btn btn-success">
+      <i class="bi bi-plus-circle me-2"></i>Crear Equipo
+    </a>
+  </div>
+
+  {% if messages %}
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <!-- Filtros -->
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <form method="get" class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Estado</label>
+          <select name="estado" class="form-select">
+            <option value="">Todos</option>
+            <option value="activo" {% if filtro_estado == 'activo' %}selected{% endif %}>Activos</option>
+            <option value="inactivo" {% if filtro_estado == 'inactivo' %}selected{% endif %}>Inactivos</option>
+          </select>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label">Buscar</label>
+          <div class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Nombre del equipo..." value="{{ busqueda }}">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      {% if page_obj %}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Fundación</th>
+              <th>Jugadores Activos</th>
+              <th>Estado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for equipo in page_obj %}
+            <tr>
+              <td class="fw-bold">{{ equipo.nombre }}</td>
+              <td>{{ equipo.fundacion|date:"d/m/Y"|default:"-" }}</td>
+              <td>
+                <span class="badge bg-info">
+                  {{ equipo.transferencias_activas.count }}
+                </span>
+              </td>
+              <td>
+                {% if equipo.activo %}
+                <span class="badge bg-success">Activo</span>
+                {% else %}
+                <span class="badge bg-secondary">Inactivo</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'core:equipo_edit' equipo.pk %}" class="btn btn-sm btn-outline-primary" title="Editar">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <a href="{% url 'core:jugador_create' equipo.pk %}" class="btn btn-sm btn-outline-success" title="Agregar jugador">
+                  <i class="bi bi-person-plus"></i>
+                </a>
+                <a href="{% url 'equipos:detalle' equipo.pk %}" class="btn btn-sm btn-outline-secondary" target="_blank" title="Ver público">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{% url 'core:equipo_delete' equipo.pk %}" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginación -->
+      {% if page_obj.has_other_pages %}
+      <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if filtro_estado %}&estado={{ filtro_estado }}{% endif %}{% if busqueda %}&q={{ busqueda }}{% endif %}">Anterior</a>
+          </li>
+          {% endif %}
+          <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+          </li>
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if filtro_estado %}&estado={{ filtro_estado }}{% endif %}{% if busqueda %}&q={{ busqueda }}{% endif %}">Siguiente</a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+
+      {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-shield" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">No hay equipos que coincidan.</p>
+        <a href="{% url 'core:equipo_create' %}" class="btn btn-primary">Crear Primer Equipo</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <a href="{% url 'core:panel' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Volver al Panel
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,571 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Futbol Fósil - Portal Deportivo{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 100px 0 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.3;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 1;
+  }
+  .tournament-card {
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  .tournament-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+  }
+  .news-card {
+    transition: all 0.3s ease;
+    height: 100%;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+  }
+  .stat-card {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .stat-number {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #667eea;
+  }
+  .section-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 40px;
+    position: relative;
+    padding-bottom: 15px;
+  }
+  .section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 2px;
+  }
+  .match-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+  }
+  .match-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+  .team-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  .vs-badge {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+  }
+  .table-position {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .position-number {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 15px;
+  }
+  .sponsor-logo {
+    filter: grayscale(100%);
+    transition: all 0.3s ease;
+    opacity: 0.7;
+  }
+  .sponsor-logo:hover {
+    filter: grayscale(0%);
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  .cta-button {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    padding: 15px 40px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+  }
+  .cta-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+  }
+  /* Estilos del Carrusel */
+  .carousel-item {
+    min-height: 400px;
+  }
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon {
+    background-color: rgba(102, 126, 234, 0.8);
+    border-radius: 50%;
+    padding: 25px;
+  }
+  .carousel-control-prev:hover .carousel-control-prev-icon,
+  .carousel-control-next:hover .carousel-control-next-icon {
+    background-color: rgba(102, 126, 234, 1);
+  }
+  .carousel-indicators button {
+    background-color: #667eea;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container hero-content">
+    <div class="row align-items-center">
+      <div class="col-lg-6 mb-4 mb-lg-0">
+        <h1 class="display-3 fw-bold mb-4" data-aos="fade-up">Fútbol Fósil</h1>
+        <p class="lead mb-4" data-aos="fade-up" data-aos-delay="100">
+          La plataforma definitiva para gestionar y seguir torneos de fútbol amateur. 
+          Resultados en vivo, estadísticas y toda la pasión del deporte rey.
+        </p>
+        <div data-aos="fade-up" data-aos-delay="200">
+          <a href="{% url 'torneos:lista' %}" class="btn btn-light btn-lg cta-button me-3">Ver Torneos</a>
+        
+        </div>
+      </div>
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="text-center">
+          <i class="bi bi-trophy-fill" style="font-size: 200px; opacity: 0.9;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-3 col-6" data-aos="fade-up">
+        <div class="stat-card">
+          <div class="stat-number">{{ torneos_portada.count }}</div>
+          <div class="text-muted fw-bold">Torneos Activos</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="stat-card">
+          <div class="stat-number">{{ total_equipos }}</div>
+          <div class="text-muted fw-bold">Equipos</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="stat-card">
+          <div class="stat-number">{{ total_partidos }}</div>
+          <div class="text-muted fw-bold">Partidos Jugados</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6" data-aos="fade-up" data-aos-delay="300">
+        <div class="stat-card">
+          <div class="stat-number">{{ total_goles }}</div>
+          <div class="text-muted fw-bold">Goles</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Último Partido y Próximos Partidos -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="row">
+      <!-- Último Partido -->
+      {% if ultimo_partido %}
+      <div class="col-lg-6 mb-4" data-aos="fade-right">
+        <h3 class="fw-bold mb-4 text-center">
+          <i class="bi bi-clock-history me-2"></i>Último Partido Jugado
+        </h3>
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <div class="text-center mb-3">
+              <span class="badge bg-info">{{ ultimo_partido.torneo.nombre }}</span>
+            </div>
+            <div class="row align-items-center">
+              <div class="col-5 text-center">
+                <h4 class="fw-bold mb-2">{{ ultimo_partido.local.equipo.nombre }}</h4>
+                <div class="display-4 fw-bold text-primary">{{ ultimo_partido.goles_local }}</div>
+              </div>
+              <div class="col-2 text-center">
+                <div class="fw-bold text-muted">VS</div>
+              </div>
+              <div class="col-5 text-center">
+                <h4 class="fw-bold mb-2">{{ ultimo_partido.visitante.equipo.nombre }}</h4>
+                <div class="display-4 fw-bold text-danger">{{ ultimo_partido.goles_visitante }}</div>
+              </div>
+            </div>
+            <div class="text-center mt-3">
+              <small class="text-muted">
+                <i class="bi bi-calendar-check me-1"></i>
+                {{ ultimo_partido.fecha|date:"l, d \d\e F \d\e Y \a \l\a\s H:i" }}
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      
+      <!-- Próximos Partidos -->
+      <div class="col-lg-6 mb-4" data-aos="fade-left">
+        <h3 class="fw-bold mb-4 text-center">
+          <i class="bi bi-calendar-event me-2"></i>Próximos Partidos
+        </h3>
+        {% if proximos_partidos %}
+        <div class="list-group">
+          {% for partido in proximos_partidos %}
+          <div class="list-group-item border-0 shadow-sm mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-primary">{{ partido.torneo.nombre }}</span>
+              <span class="badge bg-success">{{ partido.tiempo_texto }}</span>
+            </div>
+            <div class="row align-items-center">
+              <div class="col-5 text-center">
+                <strong>{{ partido.local.equipo.nombre }}</strong>
+              </div>
+              <div class="col-2 text-center text-muted">
+                VS
+              </div>
+              <div class="col-5 text-center">
+                <strong>{{ partido.visitante.equipo.nombre }}</strong>
+              </div>
+            </div>
+            <div class="text-center mt-2">
+              <small class="text-muted">
+                <i class="bi bi-calendar3 me-1"></i>
+                {{ partido.fecha|date:"l, d \d\e F \d\e Y" }}
+                <i class="bi bi-clock ms-2 me-1"></i>
+                {{ partido.fecha|date:"H:i" }}
+              </small>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle me-2"></i>No hay partidos programados próximamente.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Torneos Activos -->
+{% if torneos_portada %}
+<section class="py-5">
+  <div class="container">
+    <h2 class="section-title text-center" data-aos="fade-up">Torneos Destacados</h2>
+    <div class="row">
+      {% for torneo in torneos_portada %}
+      <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:'100' }}">
+        <div class="card tournament-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span class="badge bg-primary">{{ torneo.get_tipo_display }}</span>
+              <span class="badge bg-success">Activo</span>
+            </div>
+            <h3 class="card-title fw-bold mb-3">{{ torneo.nombre }}</h3>
+            <p class="card-text text-muted">{{ torneo.descripcion|truncatewords:15 }}</p>
+            <div class="mb-3">
+              <small class="text-muted">
+                <i class="bi bi-calendar-event me-2"></i>
+                {{ torneo.fecha_inicio|date:"d M Y" }}
+                {% if torneo.fecha_fin %}
+                - {{ torneo.fecha_fin|date:"d M Y" }}
+                {% endif %}
+              </small>
+            </div>
+            <a href="{% url 'torneos:detalle' torneo.pk %}" class="btn btn-primary w-100">
+              <i class="bi bi-eye me-2"></i>Ver Detalles
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Próximos Partidos -->
+{% if partidos_proximos %}
+<section class="py-5 bg-light">
+  <div class="container">
+    <h2 class="section-title text-center" data-aos="fade-up">Próximos Partidos</h2>
+    <div class="row">
+      <div class="col-lg-8 mx-auto">
+        {% for partido in partidos_proximos|slice:":5" %}
+        <div class="match-card" data-aos="fade-up">
+          <div class="row align-items-center">
+            <div class="col-4 text-end">
+              <div class="team-name">{{ partido.local.equipo.nombre }}</div>
+            </div>
+            <div class="col-4 text-center">
+              <span class="vs-badge">VS</span>
+              <div class="mt-2 small text-muted">
+                <i class="bi bi-calendar me-1"></i>{{ partido.fecha|date:"d/m/Y" }}
+              </div>
+              <div class="small text-muted">
+                <i class="bi bi-clock me-1"></i>{{ partido.fecha|date:"H:i" }}
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="team-name">{{ partido.visitante.equipo.nombre }}</div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Tabla de Posiciones -->
+{% if tabla_posiciones %}
+<section class="py-5">
+  <div class="container">
+    <h2 class="section-title text-center" data-aos="fade-up">Tabla de Posiciones</h2>
+    {% if torneo_sel %}
+    <h4 class="text-center text-muted mb-4">{{ torneo_sel.nombre }}</h4>
+    {% endif %}
+    <div class="row">
+      <div class="col-lg-8 mx-auto">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>Pos</th>
+                <th>Equipo</th>
+                <th class="text-center">PJ</th>
+                <th class="text-center">PG</th>
+                <th class="text-center">PE</th>
+                <th class="text-center">PP</th>
+                <th class="text-center">GF</th>
+                <th class="text-center">GC</th>
+                <th class="text-center">DIF</th>
+                <th class="text-center">PTS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for equipo in tabla_posiciones %}
+              <tr data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:'50' }}">
+                <td>
+                  <span class="badge {% if forloop.counter <= 4 %}bg-success{% else %}bg-secondary{% endif %}">
+                    {{ forloop.counter }}
+                  </span>
+                </td>
+                <td class="fw-bold">{{ equipo.equipo__nombre }}</td>
+                <td class="text-center">{{ equipo.pj }}</td>
+                <td class="text-center text-success">{{ equipo.pg }}</td>
+                <td class="text-center text-warning">{{ equipo.pe }}</td>
+                <td class="text-center text-danger">{{ equipo.pp }}</td>
+                <td class="text-center">{{ equipo.gf }}</td>
+                <td class="text-center">{{ equipo.gc }}</td>
+                <td class="text-center {% if equipo.dif > 0 %}text-success{% elif equipo.dif < 0 %}text-danger{% endif %}">
+                  {{ equipo.dif|stringformat:"+d" }}
+                </td>
+                <td class="text-center fw-bold">{{ equipo.puntos }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Goleadores -->
+{% if goleadores %}
+<section class="py-5 bg-light">
+  <div class="container">
+    <h2 class="section-title text-center" data-aos="fade-up">Tabla de Goleadores</h2>
+    <div class="row">
+      <div class="col-lg-6 mx-auto">
+        {% for goleador in goleadores|slice:":10" %}
+        <div class="table-position" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:'50' }}">
+          <div class="position-number">{{ forloop.counter }}</div>
+          <div class="flex-grow-1">
+            <div class="fw-bold">{{ goleador.jugador__nombre }}</div>
+            <small class="text-muted">{{ goleador.equipo_nombre }}</small>
+          </div>
+          <div class="text-end">
+            <span class="badge bg-primary" style="font-size: 1.2rem;">
+              <i class="bi bi-trophy-fill me-1"></i>{{ goleador.total }}
+            </span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Carrusel de Noticias y Publicidad -->
+{% if carrusel_items %}
+<section class="py-5">
+  <div class="container">
+    <h2 class="section-title text-center mb-4" data-aos="fade-up">
+      <i class="bi bi-newspaper me-2"></i>Noticias y Patrocinadores
+    </h2>
+    
+    <div id="carruselPrincipal" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+      <div class="carousel-indicators">
+        {% for item in carrusel_items %}
+        <button type="button" data-bs-target="#carruselPrincipal" data-bs-slide-to="{{ forloop.counter0 }}" 
+                {% if forloop.first %}class="active" aria-current="true"{% endif %} 
+                aria-label="Slide {{ forloop.counter }}"></button>
+        {% endfor %}
+      </div>
+      
+      <div class="carousel-inner">
+        {% for item in carrusel_items %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+          <div class="row align-items-center">
+            <div class="col-md-6">
+              {% if item.imagen %}
+              <img src="{{ item.imagen }}" class="d-block w-100 rounded" alt="{{ item.titulo }}" 
+                   style="max-height: 400px; object-fit: cover;">
+              {% else %}
+              <div class="d-flex align-items-center justify-content-center bg-secondary rounded" style="height: 400px;">
+                {% if item.tipo == 'noticia' %}
+                <i class="bi bi-newspaper" style="font-size: 120px; color: rgba(255,255,255,0.3);"></i>
+                {% else %}
+                <i class="bi bi-star-fill" style="font-size: 120px; color: rgba(255,255,255,0.3);"></i>
+                {% endif %}
+              </div>
+              {% endif %}
+            </div>
+            <div class="col-md-6 p-4">
+              {% if item.tipo == 'noticia' %}
+              <span class="badge bg-primary mb-2">
+                <i class="bi bi-newspaper me-1"></i>Noticia
+              </span>
+              {% else %}
+              <span class="badge bg-warning text-dark mb-2">
+                <i class="bi bi-star-fill me-1"></i>Patrocinador
+              </span>
+              {% endif %}
+              
+              <h3 class="fw-bold mb-3">{{ item.titulo }}</h3>
+              <p class="lead text-muted mb-4">{{ item.descripcion|truncatewords:30 }}</p>
+              
+              {% if item.fecha %}
+              <p class="text-muted mb-3">
+                <i class="bi bi-calendar3 me-2"></i>{{ item.fecha|date:"d/m/Y" }}
+              </p>
+              {% endif %}
+              
+              <a href="{{ item.link }}" class="btn btn-primary btn-lg">
+                {% if item.tipo == 'noticia' %}
+                Leer Noticia <i class="bi bi-arrow-right ms-2"></i>
+                {% else %}
+                Visitar Sitio <i class="bi bi-box-arrow-up-right ms-2"></i>
+                {% endif %}
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      
+      <button class="carousel-control-prev" type="button" data-bs-target="#carruselPrincipal" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Anterior</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carruselPrincipal" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Siguiente</span>
+      </button>
+    </div>
+    
+    <div class="text-center mt-4">
+      <a href="{% url 'noticias:lista' %}" class="btn btn-outline-primary btn-lg me-2">
+        Ver Todas las Noticias <i class="bi bi-arrow-right ms-2"></i>
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA Final -->
+<section class="py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+  <div class="container text-center" data-aos="fade-up">
+    <h2 class="display-5 fw-bold mb-4">¿Listo para la acción?</h2>
+    <p class="lead mb-4">Únete a nuestra comunidad y vive la pasión del fútbol amateur</p>
+    <a href="{% url 'torneos:lista' %}" class="btn btn-light btn-lg cta-button">
+      Explorar Torneos <i class="bi bi-arrow-right ms-2"></i>
+    </a>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script>
+  AOS.init({
+    duration: 800,
+    once: true,
+    offset: 100
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Publicidades - Futbol Fosil{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <h1 class="display-5 mb-3">Publicidades</h1>
+  </div>
+</div>
+
+<div class="row">
+  {% for pub in publicidades %}
+  <div class="col-md-4 col-6 mb-4 text-center">
+    <div class="card h-100">
+      <div class="card-body">
+        {% if pub.url %}
+        <a href="{{ pub.url }}" target="_blank">
+          <img src="{{ pub.imagen.url }}" alt="{{ pub.nombre }}" class="img-fluid mb-3">
+        </a>
+        {% else %}
+        <img src="{{ pub.imagen.url }}" alt="{{ pub.nombre }}" class="img-fluid mb-3">
+        {% endif %}
+        <h5 class="card-title">{{ pub.nombre }}</h5>
+        <span class="badge bg-info">{{ pub.get_tipo_display }}</span>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="alert alert-info">No hay publicidades activas.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

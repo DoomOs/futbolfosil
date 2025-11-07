@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Generar Fixture - {{ torneo.nombre }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <div class="card shadow-sm border-warning">
+        <div class="card-header bg-warning">
+          <h4 class="mb-0">
+            <i class="bi bi-calendar-week me-2"></i>Generar Fixture
+            <span class="badge bg-dark ms-2">{{ torneo.get_tipo_display }}</span>
+          </h4>
+        </div>
+        <div class="card-body">
+          <h5 class="mb-3">Torneo: <strong>{{ torneo.nombre }}</strong></h5>
+          
+          {% if torneo.tipo == 'ELIMINACION' %}
+          <div class="alert alert-info">
+            <i class="bi bi-trophy me-2"></i>
+            <strong>Modo Eliminación Directa:</strong> Se generará un cuadro de eliminatorias. 
+            Los equipos se emparejan en la primera ronda, y los ganadores avanzan a la siguiente ronda.
+          </div>
+          {% else %}
+          <div class="alert alert-info">
+            <i class="bi bi-arrow-repeat me-2"></i>
+            <strong>Modo Liga:</strong> Sistema round-robin (todos contra todos). 
+            Puedes elegir si quieres partidos de ida y vuelta.
+          </div>
+          {% endif %}
+          
+          <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+              <label for="fecha_inicio" class="form-label fw-bold">
+                <i class="bi bi-calendar3 me-2 text-primary"></i>Fecha de inicio
+              </label>
+              <input type="date" name="fecha_inicio" id="fecha_inicio" class="form-control" required>
+              <small class="text-muted">
+                {% if torneo.tipo == 'ELIMINACION' %}
+                Fecha de la primera ronda eliminatoria
+                {% else %}
+                Fecha del primer partido del torneo
+                {% endif %}
+              </small>
+            </div>
+            
+            <div class="mb-3">
+              <label for="dias_entre_jornadas" class="form-label fw-bold">
+                <i class="bi bi-clock me-2 text-success"></i>
+                {% if torneo.tipo == 'ELIMINACION' %}Días entre rondas{% else %}Días entre jornadas{% endif %}
+              </label>
+              <input type="number" name="dias_entre_jornadas" id="dias_entre_jornadas" 
+                     class="form-control" value="7" min="1" max="30" required>
+              <small class="text-muted">
+                {% if torneo.tipo == 'ELIMINACION' %}
+                Intervalo de días entre cada ronda eliminatoria
+                {% else %}
+                Intervalo de días entre cada fecha de juego
+                {% endif %}
+              </small>
+            </div>
+            
+            {% if torneo.tipo != 'ELIMINACION' %}
+            <div class="mb-3 form-check">
+              <input type="checkbox" name="ida_vuelta" id="ida_vuelta" class="form-check-input" checked>
+              <label for="ida_vuelta" class="form-check-label fw-bold">
+                <i class="bi bi-arrow-left-right me-2"></i>Generar ida y vuelta
+              </label>
+              <small class="d-block text-muted">
+                Si está marcado, se generarán partidos de ida y vuelta (doble calendario)
+              </small>
+            </div>
+            {% endif %}
+            
+            <div class="card bg-light mb-3">
+              <div class="card-body">
+                <h6 class="fw-bold mb-2">
+                  <i class="bi bi-info-circle me-2"></i>Información Importante
+                </h6>
+                <ul class="small mb-0">
+                  {% if torneo.tipo == 'ELIMINACION' %}
+                  <li>Solo se generará la <strong>primera ronda</strong> con los equipos asignados</li>
+                  <li>Las siguientes rondas se crean automáticamente al registrar resultados</li>
+                  <li>Si el número de equipos no es potencia de 2, algunos avanzan automáticamente</li>
+                  {% else %}
+                  <li>Si el número de equipos es impar, el sistema asignará fechas libres (BYE)</li>
+                  <li>Todos los equipos jugarán contra todos al menos una vez</li>
+                  <li>Los partidos se distribuirán equitativamente en el calendario</li>
+                  {% endif %}
+                </ul>
+              </div>
+            </div>
+            
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-warning">
+                <i class="bi bi-play-circle me-2"></i>Generar Fixture
+              </button>
+              <a href="{% url 'core:torneo_asignar_equipos' torneo.pk %}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle me-2"></i>Cancelar
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

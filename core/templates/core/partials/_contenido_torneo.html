@@ -1,0 +1,158 @@
+{% if torneo_sel %}
+<div class="row">
+  <!-- Equipos participantes -->
+  <div class="col-md-6 mb-4">
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Equipos Participantes</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          {% for asig in asignaciones %}
+          <div class="col-6 col-md-4 mb-3 text-center">
+            {% if asig.equipo.escudo %}
+            <img src="{{ asig.equipo.escudo.url }}" alt="{{ asig.equipo.nombre }}" class="img-fluid mb-2" style="max-height: 60px;">
+            {% endif %}
+            <small class="d-block">{{ asig.equipo.nombre }}</small>
+          </div>
+          {% empty %}
+          <p class="text-muted">No hay equipos asignados.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Próximos partidos -->
+  <div class="col-md-6 mb-4">
+    <div class="card">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Próximos Partidos</h5>
+      </div>
+      <div class="card-body">
+        {% for partido in partidos_proximos %}
+        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+          <span class="fw-bold">{{ partido.local.equipo.nombre }}</span>
+          <span class="text-muted">vs</span>
+          <span class="fw-bold">{{ partido.visitante.equipo.nombre }}</span>
+          <small class="text-muted">{{ partido.fecha|date:"d/m H:i" }}</small>
+        </div>
+        {% empty %}
+        <p class="text-muted">No hay partidos próximos.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Goleadores -->
+  <div class="col-md-6 mb-4">
+    <div class="card">
+      <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0">⚽ Máximos Goleadores</h5>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Jugador</th>
+              <th>Equipo</th>
+              <th>Goles</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gol in goleadores %}
+            <tr>
+              <td>{{ gol.jugador__nombre }}</td>
+              <td>{{ gol.equipo_nombre }}</td>
+              <td><strong>{{ gol.total }}</strong></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" class="text-muted">No hay goles registrados.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tarjetas -->
+  <div class="col-md-6 mb-4">
+    <div class="card">
+      <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">🟨🟥 Tabla de Tarjetas</h5>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Jugador</th>
+              <th>Tipo</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tarjeta in tarjetas %}
+            <tr>
+              <td>{{ tarjeta.jugador__nombre }}</td>
+              <td>
+                {% if tarjeta.tipo == 'amarilla' %}
+                <span class="badge bg-warning text-dark">Amarilla</span>
+                {% else %}
+                <span class="badge bg-danger">Roja</span>
+                {% endif %}
+              </td>
+              <td><strong>{{ tarjeta.total }}</strong></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" class="text-muted">No hay tarjetas registradas.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jugadores lesionados -->
+  <div class="col-12 mb-4">
+    <div class="card">
+      <div class="card-header bg-info text-white">
+        <h5 class="mb-0">🏥 Jugadores Lesionados</h5>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Jugador</th>
+              <th>Equipo</th>
+              <th>Descripción</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for lesion in lesionados %}
+            <tr>
+              <td>{{ lesion.jugador.nombre }}</td>
+              <td>{% with equipo=lesion.jugador.equipo_actual %}{{ equipo.nombre|default:"Sin equipo" }}{% endwith %}</td>
+              <td>{{ lesion.descripcion|truncatewords:10 }}</td>
+              <td>{{ lesion.fecha_lesion|date:"d/m/Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="text-muted">No hay lesionados registrados.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+  <p class="mb-0">Selecciona un torneo para ver los detalles.</p>
+</div>
+{% endif %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ noticia.titulo }} - Futbol Fosil{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'noticias:lista' %}">Noticias</a></li>
+        <li class="breadcrumb-item active">{{ noticia.titulo|truncatewords:5 }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8 mx-auto">
+    <article class="card">
+      {% if noticia.imagen %}
+      <img src="{{ noticia.imagen.url }}" class="card-img-top" alt="{{ noticia.titulo }}">
+      {% endif %}
+      <div class="card-body">
+        <h1 class="card-title mb-3">{{ noticia.titulo }}</h1>
+        <p class="text-muted mb-4">
+          <small>Publicado el {{ noticia.fecha_publicacion|date:"d/m/Y H:i" }}</small>
+          {% if noticia.torneo %}
+          <small class="ms-2">| Torneo: <a href="{% url 'torneos:detalle' noticia.torneo.pk %}">{{ noticia.torneo.nombre }}</a></small>
+          {% endif %}
+        </p>
+        <div class="card-text">
+          {{ noticia.contenido|linebreaks }}
+        </div>
+      </div>
+    </article>
+    
+    <div class="mt-4">
+      <a href="{% url 'noticias:lista' %}" class="btn btn-secondary">← Volver a Noticias</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

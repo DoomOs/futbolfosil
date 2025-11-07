@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}Gestionar Partidos - Panel{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold mb-0"><i class="bi bi-calendar-event me-2"></i>Gestionar Partidos ({{ total_partidos }})</h1>
+    <a href="{% url 'core:partido_create' %}" class="btn btn-success">
+      <i class="bi bi-plus-circle me-2"></i>Crear Partido
+    </a>
+  </div>
+  
+  {% if messages %}
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+  {% endif %}
+  
+  <!-- Filtros -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-light">
+      <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Filtros</h5>
+    </div>
+    <div class="card-body">
+      <form method="get" class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Torneo</label>
+          <select name="torneo" class="form-select">
+            <option value="">Todos</option>
+            {% for torneo in torneos %}
+            <option value="{{ torneo.id }}" {% if filtro_torneo == torneo.id|stringformat:"s" %}selected{% endif %}>
+              {{ torneo.nombre }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Estado</label>
+          <select name="estado" class="form-select">
+            <option value="">Todos</option>
+            <option value="jugado" {% if filtro_estado == 'jugado' %}selected{% endif %}>Jugados</option>
+            <option value="pendiente" {% if filtro_estado == 'pendiente' %}selected{% endif %}>Pendientes</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Desde</label>
+          <input type="date" name="fecha_desde" class="form-control" value="{{ filtro_fecha_desde }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Hasta</label>
+          <input type="date" name="fecha_hasta" class="form-control" value="{{ filtro_fecha_hasta }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Buscar</label>
+          <input type="text" name="q" class="form-control" placeholder="Equipo, torneo, ronda..." value="{{ busqueda }}">
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search me-1"></i>Filtrar
+          </button>
+          <a href="{% url 'core:partido_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle me-1"></i>Limpiar
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Resultados -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      {% if page_obj %}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Torneo</th>
+              <th>Local</th>
+              <th>Resultado</th>
+              <th>Visitante</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for partido in page_obj %}
+            <tr>
+              <td><span class="badge bg-secondary">{{ partido.torneo.nombre }}</span></td>
+              <td class="fw-bold">{{ partido.local.equipo.nombre }}</td>
+              <td class="text-center">
+                <strong>{{ partido.goles_local }} - {{ partido.goles_visitante }}</strong>
+              </td>
+              <td class="fw-bold">{{ partido.visitante.equipo.nombre }}</td>
+              <td>{{ partido.fecha|date:"d/m/Y H:i" }}<br><small class="text-muted">{{ partido.ronda }}</small></td>
+              <td>
+                {% if partido.jugado %}
+                <span class="badge bg-success">Jugado</span>
+                {% else %}
+                <span class="badge bg-warning">Pendiente</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <div class="btn-group" role="group">
+                  <a href="{% url 'core:partido_edit' partido.pk %}" class="btn btn-sm btn-outline-primary" title="Editar partido">
+                    <i class="bi bi-pencil-square"></i>
+                  </a>
+                  <a href="{% url 'core:partido_delete' partido.pk %}" class="btn btn-sm btn-outline-danger" title="Eliminar partido">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginación -->
+      {% if page_obj.has_other_pages %}
+      <nav aria-label="Paginación">
+        <ul class="pagination justify-content-center mt-4">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page=1{% if filtro_torneo %}&torneo={{ filtro_torneo }}{% endif %}{% if filtro_estado %}&estado={{ filtro_estado }}{% endif %}{% if busqueda %}&q={{ busqueda }}{% endif %}">Primera</a>
+          </li>
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if filtro_torneo %}&torneo={{ filtro_torneo }}{% endif %}{% if filtro_estado %}&estado={{ filtro_estado }}{% endif %}{% if busqueda %}&q={{ busqueda }}{% endif %}">Anterior</a>
+          </li>
+          {% endif %}
+          
+          <li class="page-item active">
+            <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+          </li>
+          
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if filtro_torneo %}&torneo={{ filtro_torneo }}{% endif %}{% if filtro_estado %}&estado={{ filtro_estado }}{% endif %}{% if busqueda %}&q={{ busqueda }}{% endif %}">Siguiente</a>
+          </li>
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if filtro_torneo %}&torneo={{ filtro_torneo }}{% endif %}{% if filtro_estado %}&estado={{ filtro_estado }}{% endif %}{% if busqueda %}&q={{ busqueda }}{% endif %}">Última</a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+
+      {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-calendar-x" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">No hay partidos que coincidan con los filtros.</p>
+        <a href="{% url 'core:partido_create' %}" class="btn btn-primary">
+          <i class="bi bi-plus-circle me-2"></i>Crear Primer Partido
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  
+  <div class="mt-3">
+    <a href="{% url 'core:panel' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Volver al Panel
+    </a>
+  </div>
+</div>
+{% endblock %}

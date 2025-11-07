@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Jugador{% if equipo %} - {{ equipo.nombre }}{% endif %}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <h1 class="fw-bold mb-4">
+        <i class="bi bi-person me-2"></i>{{ action }} Jugador
+        {% if equipo %}<small class="text-muted">para {{ equipo.nombre }}</small>{% endif %}
+      </h1>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Datos del Jugador -->
+            <h5 class="mb-3"><i class="bi bi-person-badge me-2"></i>Datos del Jugador</h5>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Nombre Completo</label>
+              {{ form.nombre }}
+              {% if form.nombre.errors %}<div class="text-danger small">{{ form.nombre.errors }}</div>{% endif %}
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Fecha de Nacimiento</label>
+                {{ form.fecha_nacimiento }}
+                {% if form.fecha_nacimiento.errors %}<div class="text-danger small">{{ form.fecha_nacimiento.errors }}</div>{% endif %}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Posición</label>
+                {{ form.posicion }}
+                {% if form.posicion.errors %}<div class="text-danger small">{{ form.posicion.errors }}</div>{% endif %}
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label fw-bold">Foto</label>
+              {{ form.foto }}
+              {% if form.foto.errors %}<div class="text-danger small">{{ form.foto.errors }}</div>{% endif %}
+            </div>
+            
+            <div class="form-check mb-4">
+              {{ form.activo }}
+              <label class="form-check-label">Jugador activo en el sistema</label>
+            </div>
+            
+            {% if action == 'Agregar' %}
+            <hr class="my-4">
+            <!-- Datos de la Asignación al Equipo -->
+            <h5 class="mb-3"><i class="bi bi-shield me-2"></i>Asignación a {{ equipo.nombre }}</h5>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Número de Camiseta</label>
+                <input type="number" name="numero" class="form-control" min="1" max="99" required>
+                <small class="text-muted">Número que usará en este equipo</small>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Fecha de Inicio</label>
+                <input type="date" name="fecha_inicio" class="form-control" required value="{{ today|date:'Y-m-d' }}">
+                <small class="text-muted">Fecha de ingreso al equipo</small>
+              </div>
+            </div>
+            {% endif %}
+            
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary"><i class="bi bi-save me-2"></i>Guardar</button>
+              {% if equipo %}
+              <a href="{% url 'core:equipo_edit' equipo.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+              {% else %}
+              <a href="{% url 'core:equipo_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  input, select, input[type="file"], input[type="date"], input[type="number"] {
+    width: 100%; 
+    padding: 0.5rem; 
+    border: 1px solid #ced4da; 
+    border-radius: 0.375rem;
+  }
+</style>
+{% endblock %}

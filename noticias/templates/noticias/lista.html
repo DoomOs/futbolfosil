@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}Noticias - Futbol Fosil{% endblock %}
+
+{% block extra_css %}
+<style>
+  .news-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 0;
+    margin-bottom: 40px;
+  }
+  .search-bar {
+    background: white;
+    border-radius: 50px;
+    padding: 10px 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+  .search-bar input {
+    border: none;
+    outline: none;
+    width: 100%;
+  }
+  .filter-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 20px;
+  }
+  .noticia-card {
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .noticia-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+  }
+  .noticia-card.destacada {
+    border: 3px solid #ffd700;
+  }
+  .noticia-img {
+    height: 220px;
+    object-fit: cover;
+    width: 100%;
+  }
+  .noticia-img-destacada {
+    height: 350px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="news-hero">
+  <div class="container">
+    <h1 class="display-4 fw-bold mb-3" data-aos="fade-up">
+      <i class="bi bi-newspaper me-3"></i>Noticias
+    </h1>
+    <p class="lead mb-4" data-aos="fade-up" data-aos-delay="100">
+      Mantente al día con las últimas novedades del mundo del fútbol amateur
+    </p>
+    
+    <!-- Barra de búsqueda -->
+    <div class="row justify-content-center" data-aos="fade-up" data-aos-delay="200">
+      <div class="col-lg-8">
+        <form method="get" class="search-bar d-flex align-items-center">
+          <i class="bi bi-search text-muted me-3"></i>
+          <input type="text" name="q" placeholder="Buscar noticias..." value="{{ request.GET.q }}" class="flex-grow-1">
+          <button type="submit" class="btn btn-primary ms-2">Buscar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container mb-5">
+  <div class="row">
+    <!-- Filtros Sidebar -->
+    <div class="col-lg-3 mb-4">
+      <div class="filter-card">
+        <h5 class="fw-bold mb-3"><i class="bi bi-funnel me-2"></i>Filtros</h5>
+        <form method="get">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Por Torneo</label>
+            <select name="torneo" class="form-select" onchange="this.form.submit()">
+              <option value="">Todos los torneos</option>
+              {% for torneo in torneos %}
+              <option value="{{ torneo.id }}" {% if request.GET.torneo == torneo.id|stringformat:"s" %}selected{% endif %}>
+                {{ torneo.nombre }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="destacadas" id="destacadas" 
+                   {% if request.GET.destacadas %}checked{% endif %} onchange="this.form.submit()">
+            <label class="form-check-label" for="destacadas">
+              Solo destacadas
+            </label>
+          </div>
+          
+          <button type="submit" class="btn btn-sm btn-outline-primary w-100 mt-3">
+            <i class="bi bi-arrow-clockwise me-1"></i>Aplicar Filtros
+          </button>
+          <a href="{% url 'noticias:lista' %}" class="btn btn-sm btn-outline-secondary w-100 mt-2">
+            Limpiar Filtros
+          </a>
+        </form>
+      </div>
+    </div>
+    
+    <!-- Grid de Noticias -->
+    <div class="col-lg-9">
+      {% if noticias_destacadas %}
+      <!-- Noticia Principal (Primera Destacada) -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="noticia-card destacada" data-aos="fade-up">
+            {% if noticias_destacadas.0.imagen %}
+            <img src="{{ noticias_destacadas.0.imagen.url }}" class="noticia-img noticia-img-destacada" alt="{{ noticias_destacadas.0.titulo }}">
+            {% else %}
+            <div class="noticia-img noticia-img-destacada bg-secondary d-flex align-items-center justify-content-center">
+              <i class="bi bi-newspaper" style="font-size: 80px; color: rgba(255,255,255,0.3);"></i>
+            </div>
+            {% endif %}
+            <div class="card-body p-4">
+              <span class="badge bg-warning text-dark mb-2">
+                <i class="bi bi-star-fill me-1"></i>Destacada
+              </span>
+              <h2 class="fw-bold mb-3">{{ noticias_destacadas.0.titulo }}</h2>
+              <p class="lead text-muted mb-3">{{ noticias_destacadas.0.contenido|truncatewords:50 }}</p>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  <i class="bi bi-calendar3 me-1"></i>{{ noticias_destacadas.0.fecha_publicacion|date:"d/m/Y H:i" }}
+                </small>
+                <a href="{% url 'noticias:detalle' noticias_destacadas.0.pk %}" class="btn btn-primary">
+                  Leer Completa <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      
+      <!-- Grid de Noticias -->
+      <div class="row">
+        {% for noticia in noticias %}
+        <div class="col-md-6 mb-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:'100' }}">
+          <div class="noticia-card h-100 {% if noticia.destacado %}destacada{% endif %}">
+            {% if noticia.imagen %}
+            <img src="{{ noticia.imagen.url }}" class="noticia-img" alt="{{ noticia.titulo }}">
+            {% else %}
+            <div class="noticia-img bg-secondary d-flex align-items-center justify-content-center">
+              <i class="bi bi-newspaper" style="font-size: 50px; color: rgba(255,255,255,0.3);"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+              {% if noticia.destacado %}
+              <span class="badge bg-warning text-dark mb-2">
+                <i class="bi bi-star-fill me-1"></i>Destacada
+              </span>
+              {% endif %}
+              {% if noticia.torneo %}
+              <span class="badge bg-info mb-2">
+                {{ noticia.torneo.nombre }}
+              </span>
+              {% endif %}
+              <h5 class="card-title fw-bold">{{ noticia.titulo }}</h5>
+              <p class="card-text text-muted">{{ noticia.contenido|truncatewords:25 }}</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  <i class="bi bi-calendar3 me-1"></i>{{ noticia.fecha_publicacion|date:"d/m/Y" }}
+                </small>
+                <a href="{% url 'noticias:detalle' noticia.pk %}" class="btn btn-sm btn-outline-primary">
+                  Leer más <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>No se encontraron noticias con los filtros seleccionados.
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      
+      <!-- Paginación (si se implementa) -->
+      {% if noticias.has_other_pages %}
+      <nav aria-label="Paginación">
+        <ul class="pagination justify-content-center">
+          {% if noticias.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ noticias.previous_page_number }}">Anterior</a>
+          </li>
+          {% endif %}
+          
+          {% for num in noticias.paginator.page_range %}
+          <li class="page-item {% if noticias.number == num %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+          </li>
+          {% endfor %}
+          
+          {% if noticias.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ noticias.next_page_number }}">Siguiente</a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script>
+  AOS.init({
+    duration: 600,
+    once: true
+  });
+</script>
+{% endblock %}
+

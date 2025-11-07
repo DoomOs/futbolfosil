@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Transferencia{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <h1 class="fw-bold mb-4">
+        <i class="bi bi-arrow-left-right me-2"></i>{{ action }} Transferencia
+      </h1>
+      
+      {% if jugadores_sin_equipo %}
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        <strong>Jugadores sin equipo actual:</strong> {{ jugadores_sin_equipo.count }}
+      </div>
+      {% endif %}
+      
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+              <label class="form-label fw-bold">Jugador</label>
+              {{ form.jugador }}
+              {% if form.jugador.errors %}<div class="text-danger small">{{ form.jugador.errors }}</div>{% endif %}
+              <small class="text-muted">Selecciona el jugador a transferir</small>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label fw-bold">Equipo Destino</label>
+              {{ form.equipo }}
+              {% if form.equipo.errors %}<div class="text-danger small">{{ form.equipo.errors }}</div>{% endif %}
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">{{ form.numero.label }}</label>
+                {{ form.numero }}
+                {% if form.numero.errors %}<div class="text-danger small">{{ form.numero.errors }}</div>{% endif %}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">{{ form.fecha_inicio.label }}</label>
+                {{ form.fecha_inicio }}
+                {% if form.fecha_inicio.errors %}<div class="text-danger small">{{ form.fecha_inicio.errors }}</div>{% endif %}
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label fw-bold">{{ form.fecha_fin.label }}</label>
+              {{ form.fecha_fin }}
+              {% if form.fecha_fin.errors %}<div class="text-danger small">{{ form.fecha_fin.errors }}</div>{% endif %}
+              <small class="text-muted d-block">Dejar vacío si es la transferencia actual</small>
+            </div>
+            
+            <div class="form-check mb-3">
+              {{ form.activo }}
+              <label class="form-check-label">Transferencia Activa</label>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label fw-bold">{{ form.observaciones.label }}</label>
+              {{ form.observaciones }}
+              {% if form.observaciones.errors %}<div class="text-danger small">{{ form.observaciones.errors }}</div>{% endif %}
+            </div>
+            
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save me-2"></i>Guardar
+              </button>
+              <a href="{% url 'core:transferencia_list' %}" class="btn btn-outline-secondary">
+                Cancelar
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  input, select, textarea, input[type="date"], input[type="number"] {
+    width: 100%; 
+    padding: 0.5rem; 
+    border: 1px solid #ced4da; 
+    border-radius: 0.375rem;
+  }
+</style>
+{% endblock %}

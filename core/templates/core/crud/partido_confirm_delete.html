@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar Partido{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-lg-6 mx-auto">
+      <div class="card shadow-sm border-danger">
+        <div class="card-header bg-danger text-white">
+          <h4 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar Eliminación</h4>
+        </div>
+        <div class="card-body">
+          <p>¿Está seguro que desea eliminar el siguiente partido?</p>
+          
+          <div class="alert alert-info">
+            <strong>Torneo:</strong> {{ partido.torneo.nombre }}<br>
+            <strong>Fecha:</strong> {{ partido.fecha|date:"d/m/Y H:i" }}<br>
+            <strong>Equipos:</strong> {{ partido.local.equipo.nombre }} vs {{ partido.visitante.equipo.nombre }}<br>
+            <strong>Ronda:</strong> {{ partido.ronda }}
+          </div>
+          
+          {% if partido.jugado %}
+          <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Advertencia:</strong> Este partido ya fue jugado y tiene registros asociados. 
+            No se recomienda eliminarlo.
+          </div>
+          {% endif %}
+          
+          <form method="post">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash me-2"></i>Sí, eliminar
+              </button>
+              <a href="{% url 'core:partido_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

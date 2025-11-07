@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ torneo.nombre }} - Futbol Fosil{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <h1 class="display-5">{{ torneo.nombre }}</h1>
+    <p class="lead">{{ torneo.descripcion }}</p>
+    <p>
+      <strong>Tipo:</strong> {{ torneo.get_tipo_display }} | 
+      <strong>Inicio:</strong> {{ torneo.fecha_inicio|date:"d/m/Y" }}
+      {% if torneo.fecha_fin %}| <strong>Fin:</strong> {{ torneo.fecha_fin|date:"d/m/Y" }}{% endif %}
+    </p>
+    {% if torneo.activo %}
+    <span class="badge bg-success">Torneo Activo</span>
+    {% else %}
+    <span class="badge bg-secondary">Torneo Finalizado</span>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Equipos participantes -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Equipos Participantes</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          {% for asig in asignaciones %}
+          <div class="col-md-3 col-6 mb-3 text-center">
+            {% if asig.equipo.escudo %}
+            <img src="{{ asig.equipo.escudo.url }}" alt="{{ asig.equipo.nombre }}" class="img-fluid mb-2" style="max-height: 80px;">
+            {% endif %}
+            <p class="mb-0"><strong>{{ asig.equipo.nombre }}</strong></p>
+            <small class="text-muted">{{ asig.get_estado_display }}</small>
+          </div>
+          {% empty %}
+          <div class="col-12">
+            <p class="text-muted">No hay equipos asignados.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fixture / Partidos -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Fixture y Resultados</h5>
+      </div>
+      <div class="card-body">
+        {% for partido in partidos %}
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+          <div class="text-end" style="flex: 1;">
+            <strong>{{ partido.local.equipo.nombre }}</strong>
+          </div>
+          <div class="text-center mx-3">
+            {% if partido.jugado %}
+            <span class="badge bg-dark fs-6">{{ partido.goles_local }} - {{ partido.goles_visitante }}</span>
+            {% else %}
+            <span class="badge bg-secondary">vs</span>
+            {% endif %}
+          </div>
+          <div class="text-start" style="flex: 1;">
+            <strong>{{ partido.visitante.equipo.nombre }}</strong>
+          </div>
+          <div class="text-muted" style="min-width: 120px;">
+            <small>{{ partido.fecha|date:"d/m/Y H:i" }}</small><br>
+            {% if partido.ronda %}<small class="text-muted">{{ partido.ronda }}</small>{% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No hay partidos programados.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Goleadores -->
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0">⚽ Goleadores</h5>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Jugador</th>
+              <th>Equipo</th>
+              <th>Goles</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gol in goleadores %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ gol.jugador__nombre }}</td>
+              <td>{{ gol.equipo_nombre }}</td>
+              <td><strong>{{ gol.total }}</strong></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="text-muted">No hay goles registrados.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Noticias del torneo -->
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-info text-white">
+        <h5 class="mb-0">📰 Noticias</h5>
+      </div>
+      <div class="card-body">
+        {% for noticia in noticias %}
+        <div class="mb-3">
+          <h6><a href="{% url 'noticias:detalle' noticia.pk %}">{{ noticia.titulo }}</a></h6>
+          <small class="text-muted">{{ noticia.fecha_publicacion|date:"d/m/Y H:i" }}</small>
+        </div>
+        {% empty %}
+        <p class="text-muted">No hay noticias relacionadas.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

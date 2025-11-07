@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Equipos - Futbol Fosil{% endblock %}
+
+{% block extra_css %}
+<style>
+  .equipos-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 0;
+    margin-bottom: 40px;
+  }
+  .equipo-card {
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-radius: 15px;
+    overflow: hidden;
+    height: 100%;
+    background: white;
+  }
+  .equipo-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+  }
+  .escudo-container {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: 30px;
+  }
+  .escudo-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .equipo-nombre {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 10px;
+  }
+  .fundacion-badge {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    display: inline-block;
+  }
+  .btn-ver-equipo {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    padding: 10px 24px;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+  }
+  .btn-ver-equipo:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    color: white;
+  }
+  .search-box {
+    background: white;
+    border-radius: 50px;
+    padding: 10px 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .search-box input {
+    border: none;
+    outline: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="equipos-hero">
+  <div class="container text-center">
+    <h1 class="display-4 fw-bold mb-3" data-aos="fade-up">
+      <i class="bi bi-shield-fill me-3"></i>Equipos
+    </h1>
+    <p class="lead mb-4" data-aos="fade-up" data-aos-delay="100">
+      Conoce a todos los equipos que participan en nuestros torneos
+    </p>
+    
+    <!-- Barra de búsqueda -->
+    <div class="search-box d-flex align-items-center" data-aos="fade-up" data-aos-delay="200">
+      <i class="bi bi-search text-muted me-3"></i>
+      <input type="text" id="searchInput" placeholder="Buscar equipo..." class="flex-grow-1">
+    </div>
+  </div>
+</section>
+
+<div class="container mb-5">
+  {% if equipos %}
+  <!-- Grid de Equipos -->
+  <div class="row g-4" id="equiposGrid">
+    {% for equipo in equipos %}
+    <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:'100' }}" data-equipo-nombre="{{ equipo.nombre|lower }}">
+      <div class="equipo-card">
+        <div class="escudo-container">
+          {% if equipo.escudo %}
+          <img src="{{ equipo.escudo.url }}" alt="{{ equipo.nombre }}" class="escudo-img">
+          {% else %}
+          <i class="bi bi-shield-fill" style="font-size: 80px; color: rgba(0,0,0,0.1);"></i>
+          {% endif %}
+        </div>
+        
+        <div class="card-body text-center p-4">
+          <h5 class="equipo-nombre">{{ equipo.nombre }}</h5>
+          
+          {% if equipo.fundacion %}
+          <div class="mb-3">
+            <span class="fundacion-badge">
+              <i class="bi bi-calendar3 me-1"></i>Fundado en {{ equipo.fundacion|date:"Y" }}
+            </span>
+          </div>
+          {% endif %}
+          
+          {% if equipo.descripcion %}
+          <p class="text-muted small mb-3">{{ equipo.descripcion|truncatewords:15 }}</p>
+          {% endif %}
+          
+          <a href="{% url 'equipos:detalle' equipo.pk %}" class="btn btn-ver-equipo w-100">
+            <i class="bi bi-people-fill me-2"></i>Ver Plantilla
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  
+  <!-- Mensaje cuando no hay resultados de búsqueda -->
+  <div id="noResults" class="text-center py-5" style="display: none;">
+    <i class="bi bi-search" style="font-size: 80px; color: #ccc;"></i>
+    <h3 class="mt-4 mb-2">No se encontraron equipos</h3>
+    <p class="text-muted">Intenta con otro término de búsqueda</p>
+  </div>
+  
+  {% else %}
+  <!-- Sin Equipos -->
+  <div class="text-center py-5" data-aos="fade-up">
+    <i class="bi bi-shield-fill" style="font-size: 80px; color: #ccc;"></i>
+    <h3 class="mt-4 mb-2">No hay equipos registrados</h3>
+    <p class="text-muted">Aún no hay equipos en el sistema.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script>
+  AOS.init({
+    duration: 600,
+    once: true
+  });
+  
+  // Búsqueda en tiempo real
+  document.getElementById('searchInput')?.addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const equipoCards = document.querySelectorAll('[data-equipo-nombre]');
+    let visibleCount = 0;
+    
+    equipoCards.forEach(card => {
+      const equipoNombre = card.getAttribute('data-equipo-nombre');
+      if (equipoNombre.includes(searchTerm)) {
+        card.style.display = '';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+    
+    // Mostrar/ocultar mensaje de no resultados
+    const noResults = document.getElementById('noResults');
+    if (visibleCount === 0 && searchTerm !== '') {
+      noResults.style.display = 'block';
+    } else {
+      noResults.style.display = 'none';
+    }
+  });
+</script>
+{% endblock %}

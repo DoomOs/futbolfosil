@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Torneo - Panel{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <h1 class="fw-bold mb-4">
+        <i class="bi bi-trophy me-2"></i>{{ action }} Torneo
+      </h1>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">{{ form.nombre.label }}</label>
+              {{ form.nombre }}
+              {% if form.nombre.errors %}
+              <div class="text-danger small">{{ form.nombre.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">{{ form.descripcion.label }}</label>
+              {{ form.descripcion }}
+              {% if form.descripcion.errors %}
+              <div class="text-danger small">{{ form.descripcion.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">{{ form.tipo.label }}</label>
+                {{ form.tipo }}
+                {% if form.tipo.errors %}
+                <div class="text-danger small">{{ form.tipo.errors }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">{{ form.fecha_inicio.label }}</label>
+                {{ form.fecha_inicio }}
+                {% if form.fecha_inicio.errors %}
+                <div class="text-danger small">{{ form.fecha_inicio.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">{{ form.fecha_fin.label }}</label>
+              {{ form.fecha_fin }}
+              {% if form.fecha_fin.errors %}
+              <div class="text-danger small">{{ form.fecha_fin.errors }}</div>
+              {% endif %}
+              <small class="text-muted d-block mt-1">Opcional. Dejar vacío si aún no termina.</small>
+            </div>
+
+            <!-- REGLAS DEL TORNEO -->
+            <div class="card bg-light mb-4">
+              <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear-fill me-2"></i>Reglas del Torneo</h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">{{ form.puntos_victoria.label }}</label>
+                    {{ form.puntos_victoria }}
+                    <small class="text-muted d-block mt-1">{{ form.puntos_victoria.help_text }}</small>
+                    {% if form.puntos_victoria.errors %}
+                    <div class="text-danger small">{{ form.puntos_victoria.errors }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">{{ form.puntos_empate.label }}</label>
+                    {{ form.puntos_empate }}
+                    <small class="text-muted d-block mt-1">{{ form.puntos_empate.help_text }}</small>
+                    {% if form.puntos_empate.errors %}
+                    <div class="text-danger small">{{ form.puntos_empate.errors }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">{{ form.puntos_derrota.label }}</label>
+                    {{ form.puntos_derrota }}
+                    <small class="text-muted d-block mt-1">{{ form.puntos_derrota.help_text }}</small>
+                    {% if form.puntos_derrota.errors %}
+                    <div class="text-danger small">{{ form.puntos_derrota.errors }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="form-check mb-3">
+                  {{ form.ida_y_vuelta }}
+                  <label class="form-check-label fw-bold">
+                    {{ form.ida_y_vuelta.label }}
+                    <small class="text-muted d-block">{{ form.ida_y_vuelta.help_text }}</small>
+                  </label>
+                </div>
+
+                <hr>
+
+                <h6 class="mb-3">Criterios de Desempate</h6>
+                <div class="form-check mb-2">
+                  {{ form.desempate_goles }}
+                  <label class="form-check-label">
+                    {{ form.desempate_goles.label }}
+                    <small class="text-muted d-block">{{ form.desempate_goles.help_text }}</small>
+                  </label>
+                </div>
+
+                <div class="form-check mb-2">
+                  {{ form.desempate_directo }}
+                  <label class="form-check-label">
+                    {{ form.desempate_directo.label }}
+                    <small class="text-muted d-block">{{ form.desempate_directo.help_text }}</small>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-check mb-3">
+              {{ form.activo }}
+              <label class="form-check-label">{{ form.activo.label }}</label>
+            </div>
+
+            <div class="form-check mb-3">
+              {{ form.mostrar_en_portada }}
+              <label class="form-check-label">{{ form.mostrar_en_portada.label }}</label>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save me-2"></i>Guardar
+              </button>
+              <a href="{% url 'core:torneo_list' %}" class="btn btn-outline-secondary">
+                Cancelar
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  input[type="text"], textarea, select, input[type="date"], input[type="number"] {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+  }
+  textarea {
+    min-height: 100px;
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Crear Partido{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold"><i class="bi bi-plus-circle me-2"></i>Crear Partido</h1>
+        <a href="{% url 'core:partido_list' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left me-2"></i>Volver
+        </a>
+      </div>
+
+      {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+      {% endif %}
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form method="post" id="partidoForm">
+            {% csrf_token %}
+            
+            <!-- Paso 1: Seleccionar Torneo -->
+            <div class="mb-4">
+              <label class="form-label fw-bold">
+                <i class="bi bi-trophy me-1"></i>1. Seleccionar Torneo
+              </label>
+              <select name="torneo" id="id_torneo" class="form-select" required onchange="cargarEquipos()">
+                <option value="">-- Seleccione un torneo --</option>
+                {% for torneo in torneos %}
+                <option value="{{ torneo.id }}" {% if torneo_seleccionado == torneo.id|stringformat:"s" %}selected{% endif %}>
+                  {{ torneo.nombre }} ({{ torneo.get_tipo_display }})
+                </option>
+                {% endfor %}
+              </select>
+              <small class="text-muted">Los equipos se filtrarán según el torneo seleccionado</small>
+            </div>
+
+            <!-- Paso 2: Equipos (se habilitan después de seleccionar torneo) -->
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="bi bi-house-fill me-1"></i>2. Equipo Local
+                </label>
+                <select name="local" id="id_local" class="form-select" required {% if not torneo_seleccionado %}disabled{% endif %}>
+                  <option value="">-- Primero seleccione torneo --</option>
+                  {% for asig in equipos_disponibles %}
+                  <option value="{{ asig.id }}">{{ asig.equipo.nombre }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="bi bi-airplane-fill me-1"></i>Equipo Visitante
+                </label>
+                <select name="visitante" id="id_visitante" class="form-select" required {% if not torneo_seleccionado %}disabled{% endif %}>
+                  <option value="">-- Primero seleccione torneo --</option>
+                  {% for asig in equipos_disponibles %}
+                  <option value="{{ asig.id }}">{{ asig.equipo.nombre }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <!-- Paso 3: Detalles del Partido -->
+            <div class="mb-4">
+              <label class="form-label fw-bold">
+                <i class="bi bi-calendar-event me-1"></i>3. Fecha y Hora
+              </label>
+              <input type="datetime-local" name="fecha" class="form-control" required>
+              <small class="text-muted">Fecha y hora del partido</small>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">
+                <i class="bi bi-hash me-1"></i>Jornada/Ronda
+              </label>
+              <input type="text" name="ronda" class="form-control" placeholder="Ej: Jornada 1, Cuartos de Final, etc." required>
+              <small class="text-muted">Nombre de la fase o jornada del partido</small>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success">
+                <i class="bi bi-save me-2"></i>Crear Partido
+              </button>
+              <a href="{% url 'core:partido_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function cargarEquipos() {
+  const torneoId = document.getElementById('id_torneo').value;
+  if (torneoId) {
+    // Recargar página con parámetro torneo para obtener equipos
+    window.location.href = `?torneo=${torneoId}`;
+  } else {
+    // Deshabilitar selects de equipos
+    document.getElementById('id_local').disabled = true;
+    document.getElementById('id_visitante').disabled = true;
+    document.getElementById('id_local').innerHTML = '<option value="">-- Primero seleccione torneo --</option>';
+    document.getElementById('id_visitante').innerHTML = '<option value="">-- Primero seleccione torneo --</option>';
+  }
+}
+
+// Validar que local != visitante antes de enviar
+document.getElementById('partidoForm').addEventListener('submit', function(e) {
+  const local = document.getElementById('id_local').value;
+  const visitante = document.getElementById('id_visitante').value;
+  
+  if (local && visitante && local === visitante) {
+    e.preventDefault();
+    alert('Error: El equipo local y visitante no pueden ser el mismo.');
+  }
+});
+</script>
+{% endblock %}

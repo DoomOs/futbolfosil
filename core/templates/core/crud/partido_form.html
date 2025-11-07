@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% block title %}Registrar Resultado - Partido{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="fw-bold mb-4">
+    <i class="bi bi-pencil-square me-2"></i>Registrar Resultado
+  </h1>
+  
+  <div class="row">
+    <div class="col-lg-8">
+      <!-- Información del Partido -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-info-circle me-2"></i>Información del Partido
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-12">
+              <p class="mb-1"><strong>Torneo:</strong> {{ partido.torneo.nombre }}</p>
+              <p class="mb-1"><strong>Ronda:</strong> {{ partido.ronda|default:"Sin especificar" }}</p>
+              <p class="mb-1"><strong>Fecha programada:</strong> {{ partido.fecha|date:"d/m/Y H:i" }}</p>
+            </div>
+          </div>
+          
+          <form method="post">
+            {% csrf_token %}
+            
+            <!-- Marcador -->
+            <div class="row align-items-center mb-4">
+              <div class="col-md-5 text-center">
+                <h5 class="mb-2">{{ partido.local.equipo.nombre }}</h5>
+                {% if partido.local.equipo.escudo %}
+                <img src="{{ partido.local.equipo.escudo.url }}" alt="{{ partido.local.equipo.nombre }}" 
+                     style="width: 60px; height: 60px; object-fit: contain;" class="mb-2">
+                {% endif %}
+              </div>
+              <div class="col-md-2 text-center">
+                <div class="d-flex justify-content-center align-items-center gap-2">
+                  <input type="number" name="goles_local" value="{{ partido.goles_local }}" 
+                         min="0" max="99" class="form-control form-control-lg text-center" 
+                         style="width:70px; font-size: 1.5rem; font-weight: bold;">
+                  <span class="fs-4">-</span>
+                  <input type="number" name="goles_visitante" value="{{ partido.goles_visitante }}" 
+                         min="0" max="99" class="form-control form-control-lg text-center" 
+                         style="width:70px; font-size: 1.5rem; font-weight: bold;">
+                </div>
+              </div>
+              <div class="col-md-5 text-center">
+                <h5 class="mb-2">{{ partido.visitante.equipo.nombre }}</h5>
+                {% if partido.visitante.equipo.escudo %}
+                <img src="{{ partido.visitante.equipo.escudo.url }}" alt="{{ partido.visitante.equipo.nombre }}" 
+                     style="width: 60px; height: 60px; object-fit: contain;" class="mb-2">
+                {% endif %}
+              </div>
+            </div>
+            
+            <!-- Opciones -->
+            <div class="card bg-light mb-3">
+              <div class="card-body">
+                <div class="form-check mb-2">
+                  <input type="checkbox" name="jugado" id="jugado" class="form-check-input" 
+                         {% if partido.jugado %}checked{% endif %}>
+                  <label class="form-check-label fw-bold" for="jugado">
+                    <i class="bi bi-check-circle me-1"></i>Marcar como jugado
+                    <small class="text-muted d-block">El partido ya fue disputado y este es el resultado final</small>
+                  </label>
+                </div>
+                
+                <div class="form-check">
+                  <input type="checkbox" name="activo" id="activo" class="form-check-input" 
+                         {% if partido.activo %}checked{% endif %}>
+                  <label class="form-check-label fw-bold" for="activo">
+                    <i class="bi bi-eye me-1"></i>Partido activo
+                    <small class="text-muted d-block">Visible en listados públicos</small>
+                  </label>
+                </div>
+              </div>
+            </div>
+            
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-save me-2"></i>Guardar Resultado
+              </button>
+              <a href="{% url 'core:partido_list' %}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-x-circle me-2"></i>Cancelar
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+      
+      <!-- Goles Registrados -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-trophy-fill me-2"></i>Goles Registrados ({{ goles.count }})
+          </h5>
+          <a href="{% url 'core:gol_create' partido.pk %}" class="btn btn-sm btn-light">
+            <i class="bi bi-plus-circle me-1"></i>Agregar Gol
+          </a>
+        </div>
+        <div class="card-body">
+          {% if goles %}
+          <div class="list-group">
+            {% for gol in goles %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <i class="bi bi-circle-fill text-success me-2" style="font-size: 0.5rem;"></i>
+                <strong>{{ gol.jugador.nombre }}</strong> 
+                <span class="text-muted">({{ gol.equipo.equipo.nombre }})</span>
+                <span class="badge bg-secondary ms-2">Min {{ gol.minuto }}'</span>
+              </div>
+              <a href="{% url 'core:gol_delete' gol.pk %}" 
+                 class="btn btn-sm btn-outline-danger" 
+                 onclick="return confirm('¿Eliminar este gol?');">
+                <i class="bi bi-trash"></i>
+              </a>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted text-center py-3">
+            <i class="bi bi-info-circle me-2"></i>No hay goles registrados aún
+          </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Tarjetas -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-warning d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>Tarjetas ({{ tarjetas.count }})
+          </h5>
+          <a href="{% url 'core:tarjeta_create' partido.pk %}" class="btn btn-sm btn-dark">
+            <i class="bi bi-plus-circle me-1"></i>Agregar Tarjeta
+          </a>
+        </div>
+        <div class="card-body">
+          {% if tarjetas %}
+          <div class="list-group">
+            {% for tarjeta in tarjetas %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ tarjeta.jugador.nombre }}</strong>
+                {% if tarjeta.equipo %}
+                <span class="text-muted">({{ tarjeta.equipo.equipo.nombre }})</span>
+                {% endif %}
+                <span class="badge bg-{% if tarjeta.tipo == 'roja' %}danger{% else %}warning text-dark{% endif %} ms-2">
+                  <i class="bi bi-square-fill me-1"></i>{{ tarjeta.get_tipo_display }}
+                </span>
+                <span class="badge bg-secondary ms-1">Min {{ tarjeta.minuto }}'</span>
+              </div>
+              <a href="{% url 'core:tarjeta_delete' tarjeta.pk %}" 
+                 class="btn btn-sm btn-outline-danger"
+                 onclick="return confirm('¿Eliminar esta tarjeta?');">
+                <i class="bi bi-trash"></i>
+              </a>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted text-center py-3">
+            <i class="bi bi-info-circle me-2"></i>No hay tarjetas registradas
+          </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm mb-3">
+        <div class="card-header bg-info text-white">
+          <h6 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Ayuda</h6>
+        </div>
+        <div class="card-body">
+          <h6 class="fw-bold">¿Cómo registrar el resultado?</h6>
+          <ol class="small mb-0">
+            <li>Ingresa los goles de cada equipo</li>
+            <li>Registra goles individuales con el botón verde</li>
+            <li>Registra tarjetas con el botón amarillo</li>
+            <li>Marca "Jugado" cuando finalice el partido</li>
+            <li>Guarda el resultado</li>
+          </ol>
+        </div>
+      </div>
+      
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6 class="fw-bold mb-3">Navegación</h6>
+          <a href="{% url 'core:partido_list' %}" class="btn btn-outline-secondary w-100 mb-2">
+            <i class="bi bi-arrow-left me-2"></i>Volver a Partidos
+          </a>
+          <a href="{% url 'core:panel' %}" class="btn btn-outline-primary w-100">
+            <i class="bi bi-house me-2"></i>Ir al Panel
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
